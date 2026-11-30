@@ -1,3 +1,10 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Publicacion
+
+
+@admin.register(Publicacion)
+class PublicacionAdmin(admin.ModelAdmin):
+    list_display = ("titulo", "autor", "fecha")
+    list_filter = ("fecha", "autor")
+    search_fields = ("titulo", "contenido")
