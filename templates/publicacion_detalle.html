@@ -3,6 +3,7 @@
 {% block titulo %}{{ publicacion.titulo }} - Mi Blog{% endblock %}
 
 {% block contenido %}
+  <a class="volver" href="{% url 'inicio' %}">Volver al inicio</a>
   <article>
     <h2>{{ publicacion.titulo }}</h2>
     <p class="meta">Por {{ publicacion.autor }} el {{ publicacion.fecha|date }}</p>

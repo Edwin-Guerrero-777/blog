@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Mi Blog{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
 <body>
@@ -17,5 +18,10 @@
   <main class="contenedor">
     {% block contenido %}{% endblock %}
   </main>
+  <footer>
+    <div class="contenedor">
+      <p>&copy; {% now "Y" %} Edwin Guerrero &middot; Desarrollo Full Stack 2</p>
+    </div>
+  </footer>
 </body>
 </html>
