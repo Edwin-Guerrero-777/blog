@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block titulo %}Editar publicación - Mi Blog{% endblock %}
+
+{% block contenido %}
+  <h2>Editar publicación</h2>
+  <form action="" method="post" class="formulario">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="boton">Actualizar</button>
+    <a href="{{ publicacion.get_absolute_url }}">Cancelar</a>
+  </form>
+{% endblock %}
