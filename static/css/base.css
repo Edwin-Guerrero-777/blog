@@ -169,3 +169,7 @@ header nav a:hover {
 .acciones a {
   margin-right: 1rem;
 }
+
+.formulario .campo {
+  margin: 0 0 1rem;
+}
