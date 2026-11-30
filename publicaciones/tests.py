@@ -54,3 +54,19 @@ class PublicacionTests(TestCase):
             reverse("publicacion_detalle", kwargs={"pk": 99999})
         )
         self.assertEqual(inexistente.status_code, 404)
+
+    def test_enlace_volver_al_inicio(self):
+        respuesta = self.client.get(self.publicacion.get_absolute_url())
+        self.assertContains(
+            respuesta,
+            f'<a class="volver" href="{reverse("inicio")}">Volver al inicio</a>',
+            html=True,
+        )
+        destino = self.client.get(reverse("inicio"))
+        self.assertEqual(destino.status_code, 200)
+        self.assertTemplateUsed(destino, "inicio.html")
+
+    def test_pie_de_pagina_y_favicon(self):
+        respuesta = self.client.get(reverse("inicio"))
+        self.assertContains(respuesta, "Edwin Guerrero")
+        self.assertContains(respuesta, 'rel="icon"')
