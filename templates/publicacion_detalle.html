@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ publicacion.titulo }} - Mi Blog{% endblock %}
+
+{% block contenido %}
+  <article>
+    <h2>{{ publicacion.titulo }}</h2>
+    <p class="meta">Por {{ publicacion.autor }} el {{ publicacion.fecha|date }}</p>
+    {{ publicacion.contenido|linebreaks }}
+  </article>
+{% endblock %}
