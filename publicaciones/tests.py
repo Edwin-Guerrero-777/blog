@@ -72,11 +72,11 @@ class PublicacionTests(TestCase):
         self.assertContains(respuesta, 'rel="icon"')
 
     def test_vista_crear_publicacion(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.post(
             reverse("publicacion_nueva"),
             {
                 "titulo": "Titulo nuevo",
-                "autor": self.autor.id,
                 "contenido": "Contenido nuevo",
             },
         )
@@ -87,15 +87,17 @@ class PublicacionTests(TestCase):
         self.assertEqual(nueva.autor, self.autor)
 
     def test_vista_crear_publicacion_sin_titulo(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.post(
             reverse("publicacion_nueva"),
-            {"titulo": "", "autor": self.autor.id, "contenido": "Contenido nuevo"},
+            {"titulo": "", "contenido": "Contenido nuevo"},
         )
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "Este campo es obligatorio.")
         self.assertEqual(Publicacion.objects.count(), 1)
 
     def test_vista_editar_publicacion(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.post(
             reverse("publicacion_editar", kwargs={"pk": self.publicacion.pk}),
             {"titulo": "Titulo actualizado", "contenido": "Contenido actualizado"},
@@ -106,6 +108,7 @@ class PublicacionTests(TestCase):
         self.assertEqual(self.publicacion.contenido, "Contenido actualizado")
 
     def test_vista_eliminar_publicacion(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.post(
             reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
         )
@@ -113,6 +116,7 @@ class PublicacionTests(TestCase):
         self.assertFalse(Publicacion.objects.filter(pk=self.publicacion.pk).exists())
 
     def test_get_eliminar_no_borra_la_publicacion(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.get(
             reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
         )
@@ -127,6 +131,42 @@ class PublicacionTests(TestCase):
         self.assertContains(respuesta, f'href="{url}"')
 
     def test_formulario_nuevo_muestra_texto_de_ayuda(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.get(reverse("publicacion_nueva"))
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, "Máximo 200 caracteres.")
+
+    def test_crear_requiere_sesion(self):
+        url = reverse("publicacion_nueva")
+        destino = f"{reverse('login')}?next={url}"
+        self.assertRedirects(self.client.get(url), destino)
+        respuesta = self.client.post(url, {"titulo": "X", "contenido": "Y"})
+        self.assertRedirects(respuesta, destino)
+        self.assertEqual(Publicacion.objects.count(), 1)
+
+    def test_editar_requiere_sesion(self):
+        url = reverse("publicacion_editar", kwargs={"pk": self.publicacion.pk})
+        destino = f"{reverse('login')}?next={url}"
+        self.assertRedirects(self.client.get(url), destino)
+        respuesta = self.client.post(url, {"titulo": "Cambio", "contenido": "Cambio"})
+        self.assertRedirects(respuesta, destino)
+        self.publicacion.refresh_from_db()
+        self.assertEqual(self.publicacion.titulo, "Titulo de prueba")
+
+    def test_eliminar_sin_sesion_redirige_y_no_borra(self):
+        url = reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
+        destino = f"{reverse('login')}?next={url}"
+        self.assertRedirects(self.client.get(url), destino)
+        self.assertRedirects(self.client.post(url), destino)
+        self.assertTrue(Publicacion.objects.filter(pk=self.publicacion.pk).exists())
+
+    def test_autor_se_asigna_desde_la_sesion(self):
+        otro = get_user_model().objects.create_user(
+            username="otro_usuario", password="clave-de-prueba-456"
+        )
+        self.client.force_login(otro)
+        self.client.post(
+            reverse("publicacion_nueva"),
+            {"titulo": "Mia", "autor": self.autor.id, "contenido": "Texto"},
+        )
+        self.assertEqual(Publicacion.objects.get(titulo="Mia").autor, otro)
