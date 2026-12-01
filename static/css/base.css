@@ -173,3 +173,31 @@ header nav a:hover {
 .formulario .campo {
   margin: 0 0 1rem;
 }
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+header nav form {
+  margin: 0;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}
+
+.formulario > div {
+  margin-bottom: 1rem;
+}

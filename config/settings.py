@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "publicaciones.apps.PublicacionesConfig",
+    "cuentas",
 ]
 
 MIDDLEWARE = [
@@ -137,6 +138,11 @@ STORAGES = {
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Cuentas de usuario
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "inicio"
+LOGOUT_REDIRECT_URL = "inicio"
 
 # HTTPS (solo en produccion, detras de Nginx)
 if not DEBUG:
