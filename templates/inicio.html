@@ -4,14 +4,21 @@
 
 {% block contenido %}
   <h2>Ultimas publicaciones</h2>
+  {% if user.is_authenticated %}
+    <p class="aviso">Hola, {{ user.username }}. ¿Tienes algo que contar? <a href="{% url 'publicacion_nueva' %}">Escribe una publicación</a>.</p>
+  {% else %}
+    <p class="aviso">Únete a la conversación: <a href="{% url 'registro' %}">crea tu cuenta</a> o <a href="{% url 'login' %}">inicia sesión</a> para publicar.</p>
+  {% endif %}
   {% for publicacion in publicaciones %}
     <article>
       <h3><a href="{{ publicacion.get_absolute_url }}">{{ publicacion.titulo }}</a></h3>
       <p class="meta">Por {{ publicacion.autor }} el {{ publicacion.fecha|date }}</p>
       <p>{{ publicacion.contenido|truncatewords:25 }}</p>
-      <p class="acciones">
-        <a href="{% url 'publicacion_editar' publicacion.pk %}">Editar</a>
-      </p>
+      {% if user == publicacion.autor %}
+        <p class="acciones">
+          <a href="{% url 'publicacion_editar' publicacion.pk %}">Editar</a>
+        </p>
+      {% endif %}
     </article>
   {% empty %}
     <p>Aun no hay publicaciones.</p>

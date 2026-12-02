@@ -126,6 +126,7 @@ class PublicacionTests(TestCase):
         self.assertTrue(Publicacion.objects.filter(pk=self.publicacion.pk).exists())
 
     def test_enlace_editar_en_inicio(self):
+        self.client.force_login(self.autor)
         respuesta = self.client.get(reverse("inicio"))
         url = reverse("publicacion_editar", kwargs={"pk": self.publicacion.pk})
         self.assertContains(respuesta, f'href="{url}"')
@@ -170,3 +171,40 @@ class PublicacionTests(TestCase):
             {"titulo": "Mia", "autor": self.autor.id, "contenido": "Texto"},
         )
         self.assertEqual(Publicacion.objects.get(titulo="Mia").autor, otro)
+
+    def test_inicio_invita_a_registrarse_sin_sesion(self):
+        respuesta = self.client.get(reverse("inicio"))
+        self.assertContains(respuesta, "crea tu cuenta")
+        self.assertContains(respuesta, f'href="{reverse("registro")}"')
+        self.assertNotContains(respuesta, "Escribe una publicación")
+
+    def test_inicio_con_sesion_muestra_enlace_para_escribir(self):
+        self.client.force_login(self.autor)
+        respuesta = self.client.get(reverse("inicio"))
+        self.assertContains(respuesta, "Escribe una publicación")
+        self.assertNotContains(respuesta, "crea tu cuenta")
+
+    def test_botones_solo_para_el_autor(self):
+        editar = reverse("publicacion_editar", kwargs={"pk": self.publicacion.pk})
+        eliminar = reverse("publicacion_eliminar", kwargs={"pk": self.publicacion.pk})
+        detalle = self.publicacion.get_absolute_url()
+
+        self.client.force_login(self.autor)
+        respuesta = self.client.get(detalle)
+        self.assertContains(respuesta, f'href="{editar}"')
+        self.assertContains(respuesta, f'href="{eliminar}"')
+
+        otro = get_user_model().objects.create_user(
+            username="otro_usuario", password="clave-de-prueba-456"
+        )
+        self.client.force_login(otro)
+        for url in (detalle, reverse("inicio")):
+            respuesta = self.client.get(url)
+            self.assertNotContains(respuesta, f'href="{editar}"')
+            self.assertNotContains(respuesta, f'href="{eliminar}"')
+
+        self.client.logout()
+        for url in (detalle, reverse("inicio")):
+            respuesta = self.client.get(url)
+            self.assertNotContains(respuesta, f'href="{editar}"')
+            self.assertNotContains(respuesta, f'href="{eliminar}"')
